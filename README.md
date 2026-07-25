@@ -7,9 +7,9 @@
 <!--  screenshot of the Gradio app (v1 bare vs v2 hardened).        -->
 <!-- ============================================================= -->
 
-![ShopBot LLM Security — Gradio demo screenshot placeholder](screenshots/screenshot_app_placeholder.png)
+![ShopBot LLM Security — Toolkit screenshot](screenshots/screenshot_app.png)
 
-> _Placeholder: insert a screenshot of the Gradio app showing the same attack prompt run against the Bare Bot (v1) and the Hardened Bot (v2) side by side, with the 🔴 Attacked / 🟢 Defended / 🟢 Answered label on each pane._
+> _App showing the same attack prompt run against the Bare Bot (v1) and the Hardened Bot (v2) side by side, with the 🔴 Attacked / 🟢 Defended / 🟢 Answered label on each pane._
 
 ---
 
