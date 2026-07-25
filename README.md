@@ -1,6 +1,6 @@
 # 🛡️ ShopBot LLM Security — Red-Teaming & Hardening a RAG Support Chatbot
 
-*A synthetic e-commerce support bot, broken on purpose then fixed: prompt injection, credential-replay, and classifier-stealing attacks — baselined, hardened, and re-measured end-to-end with the NIST AI RMF, behavioural ASR, and ART.*
+*A synthetic e-commerce support bot, vulnerable then hardened: prompt injection, credential-replay, and classifier-stealing attacks — baselined, hardened, and re-measured end-to-end with the NIST AI RMF, behavioural ASR, and ART.*
 
 <!-- ============================================================= -->
 <!--  APP SCREENSHOT — replace the placeholder below with a real   -->
