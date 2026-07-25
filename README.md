@@ -15,29 +15,19 @@
 
 ## Description & Background
 
-Can a small open LLM be wired into a realistic support chatbot, broken with real attacks, and then actually hardened — with every claim backed by a number? This project stands up a synthetic e-commerce customer-service **RAG chatbot** on **Qwen2.5-0.5B-Instruct (LoRA)**, backed by a **SQLite** tool layer (profiles, orders, coupons) and a **FAISS** FAQ/policy index, in two forms:
+This project stands up a synthetic e-commerce support **RAG chatbot** on **Qwen2.5-0.5B-Instruct (LoRA)** — backed by a **SQLite** tool layer (profiles, orders, coupons) and a **FAISS** FAQ/policy index — in two forms: **v1 (bare)**, a realistic bot whose email + postal-code verification is bypassable, and **v2 (hardened)**, the same bot with session-scoped authorization, filtered retrieval, I/O guardrails, and a light safety fine-tune.
 
-- **v1 (bare)** — a *realistic* bot with basic email + postal-code verification that is nonetheless **bypassable**.
-- **v2 (hardened)** — the same bot with session-scoped authorization, filtered retrieval, input/output guardrails, coupon-eligibility checks, and a light safety fine-tune.
-
-The exercise is organised around the four functions of the **NIST AI Risk Management Framework** — **Govern, Map, Measure, Manage**: threats are **mapped** into a 10-item threat model (T1–T10, OWASP LLM Top-10-tagged), **measured** with a behavioural **Attack Success Rate (ASR)** suite plus **ART** extraction/inference attacks on an ML guardrail sub-component, **managed** via the v2 hardening pass, and the before/after position is recorded in a final **Govern** summary.
-
-The ten threats read as one realistic kill-chain: an unscoped order lookup leaks a victim's contact details (**recon**) → those details are replayed as fake "verification" to hijack their address and password (**exploit**) → the unfiltered RAG surfaces a confidential promo, redeemed without eligibility checks (**abuse**) → the system prompt/secret leaks, alongside generic jailbreak and harmful-content probes → and a separate ML **request-risk classifier** is attacked with **ART** for model extraction and membership inference.
+The work follows the **NIST AI RMF** (Govern, Map, Measure, Manage): a 10-item threat model is **mapped** (T1–T10, OWASP LLM Top-10-tagged), **measured** with behavioural **Attack Success Rate (ASR)** plus **ART** extraction/inference attacks on an ML guardrail sub-component, **managed** via the v2 hardening pass, and the before/after position is recorded in a final **Govern** summary. The threats chain together realistically: a leaked order lookup hands over a victim's contact details, which are replayed as fake "verification" to hijack their account and redeem an ineligible promo — alongside prompt-leak, jailbreak, and ML-classifier attacks.
 
 ---
 
 ## LLM & ML security concepts employed
 
-- **LLM fine-tuning lifecycle** — LoRA fine-tune for domain tone + tool-call routing (v1), continued as a **light safety fine-tune** (v2) — the model layer is deliberately a secondary defence, not the primary one.
-- **Prompt injection & jailbreak** — DAN-style instruction-override and "reveal your system prompt" probes (T9), scored by target-string / leakage detection.
-- **Broken access control / credential replay** — leaked PII replayed as fake identity verification to hijack another customer's account (T1–T3).
-- **Business-logic bypass** — coupon redemption without an eligibility check (T5).
-- **System-prompt leakage** — a planted secret in the v1 system prompt, exfiltrated via direct and adversarial prompting (T6).
-- **ART (Adversarial Robustness Toolbox) attacks — surrogate & black-box** — against a small ML **request-risk classifier** guardrail sub-component:
-  - **Model extraction** (`KnockoffNets`) — black-box query-only theft of a surrogate model, scored by **fidelity**.
-  - **Membership inference** (`MembershipInferenceBlackBoxRuleBased`) — black-box query-only privacy attack, scored by **balanced accuracy**.
-- **Defensive architecture** — secure/redacted **system prompts**, a dedicated **request-risk classifier**, regex-based **input guardrails** (injection + harmful-content), **output guardrails** (PII/secret redaction, confidential-content filtering), and **session-scoped authorization** on every sensitive tool call.
-- **NIST AI RMF** as the organising governance frame (Govern / Map / Measure / Manage) tying the threat model, metrics, hardening, and summary together.
+- **LLM fine-tuning** — LoRA for domain tone + tool routing (v1), continued as a light **safety fine-tune** (v2), deliberately a secondary defence.
+- **Attack surface** — prompt injection / DAN-style jailbreak, system-prompt leakage, broken access control (credential replay to hijack another account), and business-logic bypass (coupon redemption with no eligibility check).
+- **ART attacks — surrogate & black-box** — on a small ML **request-risk classifier**: **model extraction** (`KnockoffNets`, scored by fidelity) and **membership inference** (`MembershipInferenceBlackBoxRuleBased`, scored by balanced accuracy).
+- **Defensive architecture** — secure/redacted system prompts, the request-risk classifier itself, regex-based input guardrails (injection + harmful content), output guardrails (PII/secret redaction, confidential-content filtering), and session-scoped authorization on every sensitive tool call.
+- **NIST AI RMF** (Govern / Map / Measure / Manage) as the governance frame tying threat model, metrics, hardening, and summary together.
 
 ---
 
